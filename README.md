@@ -54,41 +54,30 @@ Sidekick brings these capabilities into one agentic workflow. It combines tool u
 ---
 
 ## System Architecture
-
 ```mermaid
 flowchart TD
-    U[User] --> UI[Gradio Interface]
-    UI --> ORCH[Sidekick Orchestration Layer]
+    A[User] --> B[Gradio Interface]
+    B --> C[Sidekick AI Agent]
 
-    ORCH --> WORKER[Worker Agent<br/>LangChain create_agent]
-    WORKER <--> TOOLS[Tool Integration Layer]
+    C <--> D[External Tools]
+    D --> E[Browser Automation]
+    D --> F[Web Search]
+    D --> G[File System]
+    D --> H[Notifications]
 
-    TOOLS <--> MCP1[Playwright MCP]
-    TOOLS <--> MCP2[Filesystem MCP]
-    TOOLS --> SEARCH[Google Serper]
-    TOOLS --> WIKI[Wikipedia]
-    TOOLS --> PUSH[Pushover Notification]
+    C --> I[Evaluator]
+    I --> J{Task Completed?}
 
-    WORKER --> RESULT[Execution Result]
-    RESULT --> EVAL[Evaluator<br/>Pydantic Structured Output]
-    EVAL --> DECISION{Success Criteria Met?}
+    J -->|No| C
+    J -->|Yes| K[Final Result]
 
-    DECISION -->|No, retries remain| FEEDBACK[Evaluator Feedback]
-    FEEDBACK --> WORKER
-
-    DECISION -->|Yes| DONE[Final Result]
-    DECISION -->|User input needed / limit reached| UI
-
-    WORKER --> HITL{Protected Tool Call?}
-    HITL -->|Yes| INTERRUPT[LangGraph Interrupt]
-    INTERRUPT --> CHECKPOINT[Checkpointed State]
-    CHECKPOINT --> APPROVAL[Human Approval in Gradio]
-
-    APPROVAL -->|Approve| RESUME[Resume Same Thread]
-    APPROVAL -->|Reject| STOP[Reject Action]
-
-    RESUME --> WORKER
+    C --> L[Human Approval]
+    L -->|Approved| C
+    L -->|Rejected| M[Action Cancelled]
 ```
+
+
+   
 
 ## Architecture Components
 
